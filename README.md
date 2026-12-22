@@ -101,6 +101,23 @@ is on (the bell): the effects, panned and quieter with distance, and the music o
 synthesizer, mixed in the plugin (room4doom's rodio backend, without its audio device). The
 Options menu's settings are kept between runs (raptaboard's plugin storage).
 
+### On a Stream Deck
+
+![The title card and the game across a 5 by 3 Stream Deck's keys](docs/deck.png)
+
+In a raptaboard that shows tab plugins on a Stream Deck (after 0.6.0), an empty **Deck tab** named
+**Doom** puts the game on the deck, with or without a robot. On a deck of 5 by
+3 keys, its keys are the controls (`plugin/src/keys.rs`):
+
+| | | | | |
+| --- | --- | --- | --- | --- |
+| Menu | Forward | Use | Pistol | Shotgun |
+| Turn left | Back | Turn right | Chaingun | Release |
+| Strafe left | Enter | Strafe right | Run | Fire |
+
+Release gives the keyboard and mouse back to raptaboard, as Shift+Esc does; any other key starts the
+game. Other decks show the game, played from the keyboard and mouse.
+
 ## Robot sprites (`tools/robot_sprites.py`)
 
 Point-splat renderer: ~1.5M colored points sampled from the CAD surfaces, projected

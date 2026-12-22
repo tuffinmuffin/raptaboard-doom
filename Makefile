@@ -48,9 +48,13 @@ check: wad
 	$(PY) tools/check_udmf.py build/frc2026.wad
 
 # Pinned upstream revision plus our gameplay patch (the hunter monster).
+# Fetched by its hash: upstream rewrote its history (2026-12-19), so a clone
+# doesn't have it any more.
 $(R4D):
-	git clone https://github.com/flukejones/room4doom $(R4D)
-	git -C $(R4D) checkout -q `cat patches/room4doom.rev`
+	git init -q $(R4D)
+	git -C $(R4D) remote add origin https://github.com/flukejones/room4doom
+	git -C $(R4D) fetch -q --depth 1 origin `cat patches/room4doom.rev`
+	git -C $(R4D) checkout -q FETCH_HEAD
 
 patched: $(R4D)
 	$(PY) tools/prep_room4doom.py $(R4D)
