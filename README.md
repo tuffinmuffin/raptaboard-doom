@@ -106,16 +106,17 @@ Options menu's settings are kept between runs (raptaboard's plugin storage).
 ![The title card and the game across a 5 by 3 Stream Deck's keys](docs/deck.png)
 
 In a raptaboard that shows tab plugins on a Stream Deck (after 0.6.0), an empty **Deck tab** named
-**Doom** puts the game on the deck, with or without a robot. Any key starts it, and on a deck of 5 by
-3 keys they're the controls (`plugin/src/keys.rs`):
+**Doom** puts the game on the deck, with or without a robot. On a deck of 5 by
+3 keys, its keys are the controls (`plugin/src/keys.rs`):
 
 | | | | | |
 | --- | --- | --- | --- | --- |
 | Menu | Forward | Use | Pistol | Shotgun |
-| Turn left | Back | Turn right | Chaingun | Fire |
+| Turn left | Back | Turn right | Chaingun | Release |
 | Strafe left | Enter | Strafe right | Run | Fire |
 
-Other decks show the game, played from the keyboard and mouse.
+Release gives the keyboard and mouse back to raptaboard, as Shift+Esc does; any other key starts the
+game. Other decks show the game, played from the keyboard and mouse.
 
 ## Robot sprites (`tools/robot_sprites.py`)
 

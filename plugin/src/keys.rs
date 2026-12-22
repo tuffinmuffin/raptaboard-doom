@@ -83,17 +83,21 @@ pub fn doom_key(name: &str) -> Option<KeyCode> {
     })
 }
 
+/// The Stream Deck control that gives the keyboard and mouse back to
+/// raptaboard, as Shift+Escape does: no key of Doom's.
+pub const RELEASE: &str = "Release";
+
 /// The Stream Deck controls for a deck of 5 keys by 3, as raptaboard's key
 /// names: the arrows' shape under the left hand, fire down the right side.
 ///
 /// | | | | | |
 /// |---|---|---|---|---|
 /// | Menu | Forward | Use | Pistol | Shotgun |
-/// | Turn left | Back | Turn right | Chaingun | Fire |
+/// | Turn left | Back | Turn right | Chaingun | Release |
 /// | Strafe left | Enter | Strafe right | Run | Fire |
 const DECK_5X3: [&str; 15] = [
     "Escape", "Up", "Space", "2", "3", //
-    "Left", "Down", "Right", "4", "Ctrl", //
+    "Left", "Down", "Right", "4", RELEASE, //
     "A", "Enter", "D", "Shift", "Ctrl",
 ];
 
@@ -171,11 +175,12 @@ mod tests {
     }
 
     #[test]
-    fn every_deck_key_is_a_doom_key() {
+    fn every_deck_key_is_a_doom_key_but_release() {
         for key in 0..15 {
             let name = deck_control(&format!("Deck 5x3 key {key}")).unwrap();
-            assert!(doom_key(name).is_some(), "{key}: {name}");
+            assert_eq!(doom_key(name).is_none(), key == 9, "{key}: {name}");
         }
+        assert_eq!(deck_control("Deck 5x3 key 9"), Some(RELEASE));
         assert_eq!(deck_control("Deck 5x3 key 14"), Some("Ctrl"));
         assert_eq!(deck_control("Deck 5x3 key 15"), None);
         // Another deck's keys are known as a deck's, but do nothing.

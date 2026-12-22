@@ -436,6 +436,14 @@ impl Widget for Doom {
     }
 
     fn on_input(&mut self, event: Input) {
+        // The Stream Deck's Release key, on the title card too: raptaboard
+        // answers with `Focus(false)`, which lets every key go.
+        if let Input::KeyDown(k) = &event
+            && keys::deck_control(&k.name) == Some(keys::RELEASE)
+        {
+            host::release_focus();
+            return;
+        }
         let showing_game = self.running.is_some() && !self.quit;
         let Some(r) = self.running.as_mut().filter(|_| showing_game) else {
             // On the title card: a click, Enter, Space or any Stream Deck
