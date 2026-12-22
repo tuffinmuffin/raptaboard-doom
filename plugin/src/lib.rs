@@ -7,7 +7,10 @@
 //! the plugin's own folder (`/pack`). Cheats work as in the standalone game.
 //!
 //! It opens on a title card (`splash.rgba` from the plugin's folder, made by
-//! tools/splash.py) and loads the game when clicked (or on Enter or Space).
+//! tools/splash.py) and starts the game when clicked (or on Enter or Space).
+//! The game's data is loaded before the card first shows: raptaboard gives a
+//! plugin's first render 3 s, but later ones only plugin.toml's `call_ms`,
+//! which a slow computer can go past loading the WADs.
 //! Quitting from the game's menu ends the game, gives the keyboard and mouse
 //! back to raptaboard and shows the title card again; a click then starts a new
 //! game in the data already loaded (freeing it would take about half a second).
@@ -92,8 +95,9 @@ struct Doom {
     failed: Option<String>,
     /// Clicked on the title card: start at the next render.
     start: bool,
-    /// Quit from the game's menu: the title card shows, the game kept loaded.
-    quit: bool,
+    /// The title card shows, the game loaded behind it: before the first
+    /// click, and after Quit from the game's menu.
+    on_title: bool,
     /// The title card, read once: width, height, RGBA (`None` if missing).
     splash: Option<Option<(u32, u32, Vec<u8>)>>,
 }
@@ -282,9 +286,22 @@ impl Widget for Doom {
 
     fn render(&mut self, frame: FrameInfo) -> Picture {
         let mut picture = Picture::empty();
-        // Clicked after a Quit: a new game in the data already loaded.
+        // Loaded in the first render, the one with time for it.
+        if self.running.is_none() && self.failed.is_none() {
+            match start(frame.time_s, frame.size.width, frame.size.height) {
+                Ok(r) => {
+                    self.running = Some(r);
+                    self.on_title = true;
+                }
+                Err(e) => {
+                    host::log(&e);
+                    self.failed = Some(e);
+                }
+            }
+        }
+        // Clicked on the title card: a new game in the data already loaded.
         if self.start
-            && self.quit
+            && self.on_title
             && let Some(r) = &mut self.running
         {
             use gamestate_traits::GameTraits as _;
@@ -293,11 +310,11 @@ impl Widget for Doom {
             r.game.set_running(true);
             r.started_s = frame.time_s;
             r.tics = 0;
-            self.quit = false;
+            self.on_title = false;
             self.start = false;
         }
         // The title card, until clicked (and after Quit).
-        if (self.quit || self.running.is_none()) && !self.start && self.failed.is_none() {
+        if self.on_title {
             let splash = self.splash.get_or_insert_with(read_splash);
             match splash {
                 Some((w, h, rgba)) => {
@@ -330,16 +347,6 @@ impl Widget for Doom {
             }
             picture.summary = Some("Doom: click to play".into());
             return picture;
-        }
-        if self.running.is_none() && self.failed.is_none() {
-            self.start = false;
-            match start(frame.time_s, frame.size.width, frame.size.height) {
-                Ok(r) => self.running = Some(r),
-                Err(e) => {
-                    host::log(&e);
-                    self.failed = Some(e);
-                }
-            }
         }
         let Some(r) = &mut self.running else {
             let why = self.failed.clone().unwrap_or_default();
@@ -379,7 +386,7 @@ impl Widget for Doom {
             for b in r.buttons.drain() {
                 r.input.events.unset_mb(b);
             }
-            self.quit = true;
+            self.on_title = true;
             host::release_focus();
             return self.render(frame);
         }
@@ -444,7 +451,7 @@ impl Widget for Doom {
             host::release_focus();
             return;
         }
-        let showing_game = self.running.is_some() && !self.quit;
+        let showing_game = self.running.is_some() && !self.on_title;
         let Some(r) = self.running.as_mut().filter(|_| showing_game) else {
             // On the title card: a click, Enter, Space or any Stream Deck
             // key starts the game.

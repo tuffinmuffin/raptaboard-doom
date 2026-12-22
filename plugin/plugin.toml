@@ -18,5 +18,7 @@ storage = true
 # runs at about 105 MiB.
 [limits]
 memory_mb = 192
-# Loading the WADs, or a level when one ends: over the usual 100 ms a call.
-call_ms = 500
+# Building a level, when a game starts or a level ends: about 45 ms on a fast
+# computer, so the most raptaboard allows, for slow ones. (The WADs load in the
+# first render, which has 3 s.)
+call_ms = 1000
