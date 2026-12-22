@@ -2,7 +2,7 @@
 # becomes the game once this plugin is installed. It reads its WADs from its
 # own folder (/pack): freedoom2.wad, frc2026.wad, robots.wad and face.wad.
 name = "doom"
-version = "0.1.0"
+version = "0.1.1"
 api = "0.3"
 tab = "Doom"
 # Turn with the mouse, fire with its left button: held while the tab has the
