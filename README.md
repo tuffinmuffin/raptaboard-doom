@@ -88,7 +88,7 @@ Doom's. It needs raptaboard with tuffinmuffin/raptaboard#103 (the mouse, `releas
 60 ms to 200 ms, each frame about 1 ms.
 
 It opens on a title card (`tools/splash.py`: the KitBots and the hunter rendered from their
-CAD; `make splash`) and loads the game when clicked. Quitting from the game's menu gives the
+CAD; `make splash`), with the game loaded behind it, and starts when clicked. Quitting from the game's menu gives the
 keyboard and mouse back to raptaboard and shows the card again; a click starts a new game in
 the data already loaded.
 
