@@ -438,10 +438,13 @@ impl Widget for Doom {
     fn on_input(&mut self, event: Input) {
         let showing_game = self.running.is_some() && !self.quit;
         let Some(r) = self.running.as_mut().filter(|_| showing_game) else {
-            // On the title card: a click, Enter or Space starts the game.
+            // On the title card: a click, Enter, Space or any Stream Deck
+            // key starts the game.
             let go = match &event {
                 Input::PointerDown(_) => true,
-                Input::KeyDown(k) => matches!(k.name.as_str(), "Enter" | "Space"),
+                Input::KeyDown(k) => {
+                    matches!(k.name.as_str(), "Enter" | "Space") || keys::is_deck_key(&k.name)
+                }
                 _ => false,
             };
             if go && self.failed.is_none() {
@@ -449,9 +452,11 @@ impl Widget for Doom {
             }
             return;
         };
+        // A Stream Deck's key plays as the keyboard key it stands for.
+        let pressed = |name: &str| keys::doom_key(keys::deck_control(name).unwrap_or(name));
         match event {
             Input::KeyDown(k) => {
-                if let Some(kc) = keys::doom_key(&k.name) {
+                if let Some(kc) = pressed(&k.name) {
                     // Cheats see every key in a level, as in the standalone game.
                     if r.game.level.is_some() {
                         r.cheats.check_input(kc, &mut r.game);
@@ -467,7 +472,7 @@ impl Widget for Doom {
                 }
             }
             Input::KeyUp(k) => {
-                if let Some(kc) = keys::doom_key(&k.name) {
+                if let Some(kc) = pressed(&k.name) {
                     for k in std::iter::once(kc).chain(keys::alias(kc)) {
                         r.input.events.unset_kb(k);
                         r.held.remove(&k);

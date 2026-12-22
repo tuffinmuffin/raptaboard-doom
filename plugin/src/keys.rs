@@ -83,6 +83,33 @@ pub fn doom_key(name: &str) -> Option<KeyCode> {
     })
 }
 
+/// The Stream Deck controls for a deck of 5 keys by 3, as raptaboard's key
+/// names: the arrows' shape under the left hand, fire down the right side.
+///
+/// | | | | | |
+/// |---|---|---|---|---|
+/// | Menu | Forward | Use | Pistol | Shotgun |
+/// | Turn left | Back | Turn right | Chaingun | Fire |
+/// | Strafe left | Enter | Strafe right | Run | Fire |
+const DECK_5X3: [&str; 15] = [
+    "Escape", "Up", "Space", "2", "3", //
+    "Left", "Down", "Right", "4", "Ctrl", //
+    "A", "Enter", "D", "Shift", "Ctrl",
+];
+
+/// Whether a raptaboard key name is a Stream Deck's (`"Deck 5x3 key 7"`: its
+/// keys across and down, and the key counted from the top left).
+pub fn is_deck_key(name: &str) -> bool {
+    name.starts_with("Deck ")
+}
+
+/// The keyboard key a Stream Deck's key plays as, both by raptaboard's names.
+/// Decks of other sizes show the game but have no controls yet.
+pub fn deck_control(name: &str) -> Option<&'static str> {
+    let key: usize = name.strip_prefix("Deck 5x3 key ")?.parse().ok()?;
+    DECK_5X3.get(key).copied()
+}
+
 /// The game controls, room4doom's input config written for raptaboard's
 /// keys: the arrows move and turn (W and S too, [`alias`]), A and D strafe,
 /// Ctrl fires (raptaboard sends one Ctrl: the left), Space uses, Alt
@@ -141,6 +168,22 @@ mod tests {
             assert_eq!(doom_key(name), Some(key), "{name}");
         }
         assert_eq!(doom_key("Command"), None);
+    }
+
+    #[test]
+    fn every_deck_key_is_a_doom_key() {
+        for key in 0..15 {
+            let name = deck_control(&format!("Deck 5x3 key {key}")).unwrap();
+            assert!(doom_key(name).is_some(), "{key}: {name}");
+        }
+        assert_eq!(deck_control("Deck 5x3 key 14"), Some("Ctrl"));
+        assert_eq!(deck_control("Deck 5x3 key 15"), None);
+        // Another deck's keys are known as a deck's, but do nothing.
+        assert!(is_deck_key("Deck 8x4 key 0"));
+        assert_eq!(deck_control("Deck 8x4 key 0"), None);
+        // And a deck key's name is never a keyboard key's.
+        assert_eq!(doom_key("Deck 5x3 key 1"), None);
+        assert!(!is_deck_key("Down"));
     }
 
     #[test]
